@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>RL Bad Player Checker</title>
+  <style>
+    :root {
+      --bg: #ffd7e6;         /* rosa pastel cálido */
+      --card: #ffffff;        /* cuadros blancos */
+      --text: #222;
+      --muted: #555;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.12);
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden; /* para que los emojis no creen scroll */
+    }
+
+    /* Capa de emojis 🏳️‍🌈 por todo el fondo */
+    .emoji-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.18;           /* sutil para no distraer demasiado */
+      filter: saturate(1.1);
+    }
+    .emoji {
+      position: absolute;
+      font-size: 26px;         /* tamaño de la banderita */
+      user-select: none;
+    }
+
+    /* Contenido centrado */
+    .wrap {
+      position: relative;
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(640px, 92vw);
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 24px;
+    }
+
+    h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.25rem;
+    }
+    p.sub {
+      margin: 0 0 16px 0;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .field {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    input[type="text"] {
+      padding: 14px 16px;
+      border: 1px solid #e7e7e7;
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #fff;
+      outline: none;
+      transition: box-shadow .15s ease, border-color .15s ease;
+    }
+    input[type="text"]:focus {
+      border-color: #ff8ec0;
+      box-shadow: 0 0 0 4px rgba(255,142,192,.25);
+    }
+
+    .hint {
+      font-size: .9rem;
+      color: var(--muted);
+    }
+
+    .result {
+      margin-top: 16px;
+      padding: 14px 16px;
+      background: #fff;
+      border: 1px dashed #ffb0cf;
+      border-radius: 12px;
+      display: none; /* aparece cuando hay 4+ letras */
+      font-weight: 700;
+    }
+
+    /* Responsivo pequeño */
+    @media (max-width: 380px) {
+      .card { padding: 20px 16px; }
+      .emoji { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Capa de fondos con muchas banderas 🏳️‍🌈 -->
+  <div class="emoji-layer" id="emojiLayer" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <main class="card" role="main">
+      <h1>Are you 100% Gay?</h1>
+      <p class="sub">Enter your name (min. 4 letters) to confirm immediately.</p>
+
+      <div class="field">
+        <label for="name">Enter your name</label>
+        <input id="name" name="name" type="text" placeholder="e.g. Walter" minlength="3" autocomplete="off" />
+        <div class="hint">Just start typing. No button. Instant verdict.</div>
+      </div>
+
+      <div class="result" id="result" aria-live="polite">
+        confirmed: you are 100% gay, divaaa
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Mostrar el mensaje apenas haya 4+ letras
+    const input = document.getElementById('name');
+    const result = document.getElementById('result');
+
+    function check() {
+      const val = (input.value || '').trim();
+      if (val.length >= 4) {
+        result.style.display = 'block';
+      } else {
+        result.style.display = 'none';
+      }
+    }
+    input.addEventListener('input', check);
+
+    // Generar muchas banderas 🏳️‍🌈 aleatorias como fondo
+    const layer = document.getElementById('emojiLayer');
+    const EMOJI = '🏳️‍🌈';
+    const FLAGS = 120; // cuántas banderas repartimos
+
+    function sprinkleFlags() {
+      const { innerWidth:w, innerHeight:h } = window;
+      layer.innerHTML = ''; // limpia y re-pinta para tamaño actual
+      for (let i = 0; i < FLAGS; i++) {
+        const span = document.createElement('span');
+        span.className = 'emoji';
+        span.textContent = EMOJI;
+
+        // posición aleatoria
+        const x = Math.random() * w;
+        const y = Math.random() * h;
+
+        // ligera rotación aleatoria
+        const r = (Math.random() * 30) - 15; // -15° a 15°
+
+        // pequeñas variaciones de tamaño
+        const size = 22 + Math.random() * 14;
+        span.style.fontSize = size + 'px';
+
+        span.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+        layer.appendChild(span);
+      }
+    }
+
+    sprinkleFlags();
+    window.addEventListener('resize', () => {
+      // volver a pintar al cambiar orientación/tamaño
+      sprinkleFlags();
+    });
+  </script>
+</body>
+</html>
